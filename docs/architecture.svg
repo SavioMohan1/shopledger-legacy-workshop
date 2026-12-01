@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1220" height="760" viewBox="0 0 1220 760" role="img" aria-labelledby="title desc">
+  <title id="title">ShopLedger architecture and order placement</title>
+  <desc id="desc">The browser sends POST /api/orders through server.js to routes/orders.js. The router reads the JSON store, validates stock and coupon, prices the cart, updates inventory and credit, records the order, and persists it through the store. Other routers and invoice dependencies are listed below.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="#087f73"/></marker>
+    <style>
+      text {font-family:Segoe UI,Arial,sans-serif;fill:#192b39}
+      .heading{font-size:37px;font-weight:700}.subtitle{font-size:18px;fill:#506374}
+      .label{font-size:19px;font-weight:700}.body{font-size:15px;fill:#405569}
+      .section{font-size:15px;font-weight:700;letter-spacing:1px;fill:#087065}
+      .card{fill:#fff;stroke:#a8c3cf;stroke-width:1.3}.flow{fill:#e8f7f3;stroke:#69ac9f;stroke-width:1.4}
+      .arrow{fill:none;stroke:#087f73;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1220" height="760" fill="#f3f7f9"/>
+  <text x="38" y="62" class="heading">ShopLedger architecture</text>
+  <text x="40" y="96" class="subtitle">A browser POS and credit ledger served by Express, with a local JSON store.</text>
+
+  <text x="40" y="147" class="section">PLACING AN ORDER</text>
+  <g transform="translate(40 167)">
+    <rect width="215" height="78" rx="10" class="flow"/>
+    <text x="16" y="31" class="label">Browser UI</text>
+    <text x="16" y="56" class="body">public/index.html · js/app.js</text>
+  </g>
+  <path d="M255 206H284" class="arrow"/>
+  <g transform="translate(286 167)">
+    <rect width="185" height="78" rx="10" class="flow"/>
+    <text x="16" y="31" class="label">server.js</text>
+    <text x="16" y="56" class="body">Express mounts /api</text>
+  </g>
+  <path d="M471 206H501" class="arrow"/>
+  <g transform="translate(503 167)">
+    <rect width="222" height="78" rx="10" class="flow"/>
+    <text x="16" y="31" class="label">routes/orders.js</text>
+    <text x="16" y="56" class="body">POST /api/orders</text>
+  </g>
+  <path d="M725 206H759" class="arrow"/>
+  <g transform="translate(761 167)">
+    <rect width="184" height="78" rx="10" class="flow"/>
+    <text x="16" y="31" class="label">lib/store.js</text>
+    <text x="16" y="56" class="body">Reads and writes JSON</text>
+  </g>
+  <path d="M945 206H978" class="arrow"/>
+  <g transform="translate(980 167)">
+    <rect width="200" height="78" rx="10" class="flow"/>
+    <text x="16" y="31" class="label">data/db.json</text>
+    <text x="16" y="56" class="body">Products, orders, credit</text>
+  </g>
+  <path d="M614 245V278" class="arrow"/>
+  <g transform="translate(40 280)">
+    <rect width="1140" height="120" rx="12" class="card"/>
+    <text x="20" y="34" class="label">Inside the order router</text>
+    <text x="20" y="64" class="body">1. Read the store and resolve items. Check sellable stock with lib/inventory.js and validate the coupon with lib/coupons.js.</text>
+    <text x="20" y="86" class="body">2. Calculate checkout totals with lib/pricing.js, which calls lib/coupons.js and lib/tax.js.</text>
+    <text x="20" y="108" class="body">3. Charge credit via lib/ledger.js when applicable, decrement stock, add the order via lib/orders.js, then save and return HTTP 201.</text>
+  </g>
+
+  <text x="40" y="451" class="section">OTHER PATHS THROUGH EXPRESS</text>
+  <g transform="translate(40 471)">
+    <rect width="554" height="127" rx="12" class="card"/>
+    <text x="18" y="30" class="label">Catalog, history and customer credit</text>
+    <text x="18" y="58" class="body">routes/products.js → lib/inventory.js and lib/coupons.js</text>
+    <text x="18" y="82" class="body">routes/orders.js → lib/orders.js → lib/dates.js for order history</text>
+    <text x="18" y="106" class="body">routes/customers.js → lib/ledger.js</text>
+  </g>
+  <g transform="translate(614 471)">
+    <rect width="566" height="127" rx="12" class="card"/>
+    <text x="18" y="30" class="label">Reports and printable invoices</text>
+    <text x="18" y="58" class="body">routes/reports.js → lib/reports.js → lib/invoice.js for GST audit</text>
+    <text x="18" y="82" class="body">routes/reports.js → lib/pricing.js for pricing preview</text>
+    <text x="18" y="106" class="body">GET /orders/:id/invoice → server.js → lib/invoice.js</text>
+  </g>
+  <g transform="translate(40 623)">
+    <rect width="1140" height="76" rx="12" class="card"/>
+    <text x="18" y="31" class="label">config.js</text>
+    <text x="18" y="55" class="body">Supplies server, shop, inventory, coupon and GST settings.</text>
+  </g>
+</svg>
